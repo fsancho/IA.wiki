@@ -1,3 +1,10 @@
+## Índice
+
++ [BFS]
++ [A-star]
++ [Templado Simulado]
++ [MCTS]
+
 ## BFS
 
 **Uso:** Aplicar **Breadth-First-Search** para resolver problemas de búsqueda y planificación.
