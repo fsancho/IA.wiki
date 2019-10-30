@@ -1,9 +1,13 @@
 ## Índice
 
-+ [BFS]
-+ [A-star]
-+ [Templado Simulado]
-+ [MCTS]
++ [BFS](#bfs)
+    + [Ejemplo](#ejemplo)
++ [A-star](#a-star)
+    + [Ejemplo](#ejemplo-1)
++ [Templado Simulado](#templado-simulado-simulatedannealing)
+    + [Ejemplo](#ejemplo-2)
++ [MCTS](#mcts)
+    + [Ejemplo](#ejemplo-3)
 
 ## BFS
 
