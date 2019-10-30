@@ -1,12 +1,12 @@
 ## Índice
 
-+ [BFS](#bfs)
++ [Breadth First Search](#bfs)
     + [Ejemplo](#ejemplo)
 + [A-star](#a-star)
     + [Ejemplo](#ejemplo-1)
 + [Templado Simulado](#templado-simulado-simulatedannealing)
     + [Ejemplo](#ejemplo-2)
-+ [MCTS](#mcts-monte-carlo-tree-search)
++ [Monte Carlo Tree Search](#mcts-monte-carlo-tree-search)
     + [Ejemplo](#ejemplo-3)
 
 ## BFS
