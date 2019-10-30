@@ -6,7 +6,7 @@
     + [Ejemplo](#ejemplo-1)
 + [Templado Simulado](#templado-simulado-simulatedannealing)
     + [Ejemplo](#ejemplo-2)
-+ [MCTS](#mcts)
++ [MCTS](#mcts-monte-carlo-tree-search)
     + [Ejemplo](#ejemplo-3)
 
 ## BFS
