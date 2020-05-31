@@ -100,7 +100,7 @@ Ten en cuenta que la última instrucción solo funcionará si `sol` no es `false
 
 **Uso:** Aplicar **A-star** para resolver problemas de búsqueda y planificación.
 
-Los **estados**, _AI:states_, son similares a los de **BFS** (mirar más arriba).
+Los **estados**, _AI:states_, son similares a los de [**BFS**](#bfs).
 
 Las **transiciones**, _AI:transitions_, son similares a las de **BFS**, que deben contener (el menos) las siguientes propiedades:
 
