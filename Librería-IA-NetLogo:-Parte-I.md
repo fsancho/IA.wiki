@@ -286,7 +286,7 @@ Reporte que devuelve el estado resultante de aplicar una regla determinada sobre
       report MCTS:create-state (c - r) (3 - p)
     end
 
-Y, finalmente, el procedimiento que valora el resultado de una jugada desde el punto de vista del jugador actual (en este caso, nos restringimos al uso de valores 1/0, pero en otros juegos podríamos considerar una valoración más compleja): 
+Y, finalmente, el procedimiento que valora el resultado de una jugada desde el punto de vista del jugador actual (en este caso, nos restringimos al uso de valores `1/0`, pero en otros juegos podríamos considerar una valoración más compleja): 
 
     to-report MCTS:get-result [s p]
       let pl MCTS:get-playerJustMoved s
