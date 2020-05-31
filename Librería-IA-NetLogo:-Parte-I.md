@@ -20,27 +20,27 @@ Los **estados** se representan por medio de la familia de tortugas _AI:states_, 
 + `depth` : Indica la profundidad del estado dentro del grafo de estados respecto del estado inicial (útil para la representación).
 + `path` : Camino (lista de estados) por los que la búsqueda ha pasado para llegar desde el estado inicial hasta el actual.
 
-Las **transiciones** vienen representados por medio de la familia de links _AI:transitions_, que deben contener (el menos) las siguientes propiedades:
+Las **transiciones** vienen representadas por medio de la familia de links _AI:transitions_, que deben contener (al menos) las siguientes propiedades:
 
-+ `rule` : Almacena información variada acerca de la transición. Debe ser una lista con la representación humana de la regla en la cabeza `[rep ... ]`.
++ `rule` : Almacena información variada acerca de la transición. Debe ser una lista con, al menos, la representación humana de la regla en la cabeza `[rep ... ]`.
 
 Junto a la representación anterior, necesitamos definir las siguientes funciones:
 
-+ `AI:children-states` : Lo ejecutan los estados, y devuelve una lista con información sobre los posibles sucesores del estado que lo ejecuta: `[[s1 r2] [s2 r2]...[sn rn]]`. En este sentido, cada estado devuelto deber ser un par `[s r]`, donde s es el contenido del nuevo estado obtenido, y r es la regla que permite pasar de uno a otro.
++ `AI:children-states` : La ejecutan los estados, y devuelve una lista con los posibles estados sucesores del estado que lo ejecuta: `[[s1 r2] [s2 r2]...[sn rn]]` y la regla que nos lleva a ellos. En este sentido, cada elemento devuelto deber ser un par `[s r]`, donde s es el contenido del nuevo estado obtenido, y r es la regla que permite pasar de uno a otro.
 
-+ `AI:final-state?` : Lo pueden ejecutar los estados y devuelve si debe ser considerado un estado final. Este procedimeinto recibe como entrada un parámetro que, por ejemplo, permita comparar el estado actual con el `#final-state` en caso de que dicho estado final sea un estado concreto. Si no fuera así, el parámetro pasado no tiene utilidad y la verificación de si es final o no solo se basará en propiedades internas del estado actual.
++ `AI:final-state?` : La ejecutan los estados y devuelve un booleano indicando si es un estado final o no. Este procedimiento recibe como entrada un parámetro que, por ejemplo, permite comparar el estado actual con el valor del parámetro (para aquellos casos en que el estado final sea un estado concreto `#final-state`). Si no fuera así, y la verificación de si es final o no solo se basara en propiedades internas del estado actual, entonces este parámetro no tendrá ninguna utilidad y se le puede pasar cualquier valor.
 
-+ `AI:equal?` : Un predicado (report) de igualdad que decide si los contenidos de dos estados son iguales. Muchas veces podrá ser `=`, pero si la estructura es más compleja (por ejemplo, un conjunto representado por listas) será necesario definirlo adecuadamente.
++ `AI:equal?` : Un predicado de igualdad que decide si los contenidos de dos estados son iguales. Muchas veces podrá ser `=`, pero si la estructura es más compleja (por ejemplo, un conjunto representado por listas) será necesario definirlo adecuadamente.
 
-La función principal es el procedimiento `BFS`, que construye el grafo de estados que se obtiene a partir de un estado inicial dado (siguiendo los constructores en anchura definidos por el usuario) y comprueba si el estado objetivo ha sido alcanzado o no. `BFS` es un report que devolverá:
+La función principal de esta librería es el procedimiento `BFS`, que construye el grafo de estados que se obtiene a partir de un estado inicial dado (siguiendo los constructores en anchura definidos por el usuario) y comprueba si el estado objetivo ha sido alcanzado o no. `BFS` es un report que devolverá:
 
 + `False` si no ha habido éxito en la búsqueda.
-+ El *estado final* alcanzado, si dicho estado es un estado final válido que resuelve el problema (en la propiedad `path` de este estado encontraremos el camino que lo conecta con el estado inicial, por si hiciera falta).
++ El *estado final* alcanzado, si dicho estado es un estado final válido que resuelve el problema (en la propiedad `path` de este estado final encontraremos el camino que lo conecta con el estado inicial, por si hiciera falta).
 
-Los datos de entrada que espera este procedimiento son:
+Este procedimiento usa los procedimientos auxiliares anteriores, y los datos de entrada que espera son:
 
 + `#initial-state` : Contenido del estado inicial.
-+ `#final-state` : Contenido del estado final que se busca. (ver `final-state?`).
++ `#final-state` : Contenido del estado final que se busca. (puede no ser importante, ver `final-state?`).
 + `#debug?` : `True / False` - Indica si se mostrará el contenido en los estados, y las reglas en las transiciones.
 + `#visible?` : Muestra/Oculta estados y transiciones en el interfaz.
 
@@ -52,7 +52,7 @@ Adicionalmente, debido a que `BFS` devuelve el estado final completo, del que po
 
 Los estados solo necesitan como contenido un valor numérico.
 
-Las reglas (operaciones, movimientos, jugadas) permitidas para este problema (expresadas como la lilbrería **BFS** espera) son:
+Las reglas (acciones, operaciones, movimientos, jugadas) permitidas para este problema (expresadas como la librería **BFS** espera) son:
 
     [ ["*3" x*3] ["+7" x+7] ["-2" x-2] ]
 
@@ -65,13 +65,13 @@ que podemos definir con el siguiente reporte:
                (list "-2" ([ x -> x - 2 ])))
     end
 
-Podemos definir un predicado que determina cuándo un estado es válido (que sea positivo):
+Podemos definir un predicado que determina cuándo un estado es válido, es decir, las restricciones que debe cumplir un contenido para que sea considerado un estado correcto (en este caso, que sea positivo):
 
     to-report valid? [x]
       report (x > 0)
     end
 
-Y entonces el reporte `children-states`, que ejecutado por un estado devuelve los estados alcanzables desde él, en forma de pares `[ns r]`, donde `ns` es el contenido del nuevo estado y `r` es la regla que permite alcanzarlo. Damos un resultado lo más general posible:
+Y entonces el reporte `children-states`, que ejecutado por un estado devuelve los estados alcanzables desde él, en forma de pares `[ns r]`, donde `ns` es el contenido del nuevo estado y `r` es la regla que permite alcanzarlo. Damos un procedimiento lo más general posible y que podrá ser reutilizado en muchos problemas similares si se definen adecuadamente `valid?` y `applicable-transitions`:
 
     to-report AI:children-states
       report filter [ s -> valid? (first s) ]
@@ -81,17 +81,20 @@ Y entonces el reporte `children-states`, que ejecutado por un estado devuelve lo
 
 Los reportes que deciden cuándo un estado es final, y cuándo dos estados son iguales serían:
 
-    to-report AI:final-state? [params]
-      report ( content = params)
+    to-report AI:final-state? [param]
+      report ( AI:equal? content param)
     end
 
     to-report AI:equal? [a b]
       report a = b
     end
 
-La llamada al algoritmo BFS sería, por ejemplo:
+Finalmente, una llamada estándar al algoritmo BFS sería, por ejemplo:
 
-    let path (BFS Initial Final True True)
+    let sol (BFS Initial Final True True)
+    let path [extract-transitions-from-path] of sol 
+
+Ten en cuenta que la última instrucción solo funcionará si `sol` no es `false`.
 
 ## A-star
 
