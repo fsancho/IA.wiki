@@ -102,12 +102,12 @@ Ten en cuenta que la última instrucción solo funcionará si `sol` no es `false
 
 Los **estados**, _AI:states_, son similares a los de [**BFS**](#bfs).
 
-Las **transiciones**, _AI:transitions_, son similares a las de **BFS**, que deben contener (el menos) las siguientes propiedades:
+Las **transiciones**, _AI:transitions_, también son una ampliación de las de [**BFS**](#bfs), y deben contener (al menos) las siguientes propiedades:
 
 + `rule` : Almacena información varia acerca de la transición. Debe tener una estructura en forma de lista: `[rep coste ...]`.
 + `cost-link` : Almacena el coste de la transición.
 
-Además, el algoritmo A* almacena toda la información la búsqueda en una familia adicional de agentes denominada _AI:searchers_, que tienen las siguientes propiedades:
+Además, el algoritmo A* almacena toda la información de la búsqueda en una familia adicional de agentes denominada _AI:searchers_, que tienen las siguientes propiedades:
 
 + `memory` : Almacena el camino de nodos que ha recorrido A* desde el estado inicial hasta el nodo en el que se encuentra este buscador.
 + `cost` : Almacena el coste real del camino recorrido desde el estado inicial.
@@ -121,14 +121,14 @@ Junto a la representación anterior, necesitamos definir las siguientes funcione
 
 + `AI:final-state?` : Idéntica a la definida en **BFS**.
 
-+ `AI:heuristic` : lo pueden ejecutar los buscadores. Recibe como entrada el objetivo buscado, y devuelve el valor de la heurística que se usará para medir la distancia entre el estado en el que se encuentra el buscador y el objetivo.
++ `AI:heuristic` : lo pueden ejecutar los buscadores. Recibe como entrada el objetivo buscado, y devuelve el valor de la heurística que se usará para estimar la distancia entre el estado en el que se encuentra el buscador y el objetivo.
 
 + `AI:equal?` : Idéntica a la definida en **BFS**.
 
 La función principal de la librería **A-star** es el procedimiento `A*`, que devolverá:
 
 + `False` si no ha habido éxito en la búsqueda.
-+ La memoria del buscador que ha alcanzado un estado final.
++ La memoria del buscador que ha alcanzado un estado final exitoso, en caso contrario.
 
 Los datos de entrada que espera este procedimiento son:
 
@@ -139,17 +139,17 @@ Los datos de entrada que espera este procedimiento son:
 
 ### Ejemplo
 
-Trabajando en el mismo problema de ejemplo, las diferencias principales para modelar este problema para **A-star** serían:
+Trabajando en el mismo problema de ejemplo que en *BFS*, las diferencias principales para modelar este problema para **A-star** serían:
 
-Ahora es necesario que las reglas tengan un coste asociado:
+Ahora es necesario que las reglas tengan un coste asociado (vamos a asignar, por ejemplo, mayor coste a la operación de multiplicación):
 
-    [ ["*3" 1 x*3] ["+7" 1 x+7] ["-2" 1 x-2] ]
+    [ ["*3" 2 x*3] ["+7" 1 x+7] ["-2" 1 x-2] ]
 
 que podemos definir con el siguiente reporte:
 
     to-report applicable-transitions
       report (list
-               (list "*3" 1 ([ x -> x * 3 ]))
+               (list "*3" 2 ([ x -> x * 3 ]))
                (list "+7" 1 ([ x -> x + 7 ]))
                (list "-2" 1 ([ x -> x - 2 ])))
     end
@@ -171,7 +171,7 @@ La llamada al algoritmo A* sería, por ejemplo:
 
 Como solo se mantiene un estado que va modificándose aleatoriamente, no es necesario el uso de una familia de agentes para almacenarlo, pero se debe mantener un conjunto de valores globales que indiquen la evolución y configuración del proceso en cada iteración. Por ello, se hará uso de las siguientes variables globales:
 
-+ `AI:SimAnnGlobalEnergy`: Almacena la energia del estado actual.
++ `AI:SimAnnGlobalEnergy`: Almacena la energía del estado actual.
 + `AI:SimAnnTemperature`: Almacena la temperatura actual del sistema.
 + `AI:accept-equal-changes?`: Indica si el algoritmo aceptará cambiar el estado actual en caso de igualdad de energía.
 
@@ -179,19 +179,19 @@ Para el correcto funcionamiento de esta librería en el modelo principal se debe
 
 + `AI:get-new-state`: recibe un estado y genera otro a partir de él (normalmente, al azar entre las transiciones posibles).
 + `AI:EnergyState`: recibe un estado y devuelve la energía asociada a él.
-+ `AI:SimAnnExternalUpdates`: procedimiento adicional auxiliar que se ejecutará en cada ciclo del algoritmo principal, por ejemplo, para mostrar información durante la ejecución o actualizar los valores de agentes del mundo.
++ `AI:SimAnnExternalUpdates`: procedimiento adicional auxiliar que se ejecutará en cada ciclo del algoritmo principal, por ejemplo, para mostrar información durante la ejecución actual.
 
 La función principal de la librería **SimulatedAnnealing** es el procedimiento `AI:SimAnn`, que espera los siguientes datos de entrada:
 
 + `#Initial-state`: Estado inicial desde el que comienza la búsqueda.
 + `#tries-by-cycle`: Número de estados que se construirán en cada ciclo del bucle principal (todos ellos con la misma temperatura).
-+ `#mim-Temp`: Temperatura mínima a la que parará la búsqueda (si no se ha encontrado energía nula antes).
++ `#mim-Temp`: Temperatura mínima en la que parará la búsqueda (si no se ha encontrado energía nula antes).
 + `#cooling-rate`: Ratio de enfriamiento de la temperatura en cada ciclo.
-+ `#aec`: True/False ... si aceptamos cambios con la misma energía o no.
++ `#aec`: True/False - si aceptamos cambios con la misma energía o no.
 
 ### Ejemplo
 
-Vamos a resolver el famoso problema de las N reinas haciendo uso de Templado Simulado. Representaremos los estados por medio de listas `[a0 ... aN]`, que indica que hay reinas en las posiciones `[ (0,a0) ... (N,aN) ]`.
+Vamos a resolver el famoso problema de las N reinas haciendo uso de Templado Simulado. Representaremos los estados por medio de listas `[a1 ... aN]`, que indica que hay reinas en las posiciones `[ (1,a1) ... (N,aN) ]` (realmente, por las características del lenguaje, usaremos los índices 0,...,N-1).
 
 El reporte que genera un nuevo estado al azar a partir de un estado actual (moviendo al azar una de las reinas en su columna) sería:
 
@@ -212,7 +212,7 @@ El predicado que nos dice que las reinas de las columnas `i` y `j` se amenazan s
                           [1][0]
     end
 
-Definimos la función de energía como el número de amenazas en el tablero (contadas una sola vez):
+Definimos la función de energía como el número total de amenazas que hay en el tablero actual (contadas una sola vez):
 
     to-report AI:EnergyState [#state]
       report sum map [i -> sum map [j -> threat i j #state] (range (i + 1) N)] (range N)
@@ -226,7 +226,7 @@ Con el fin de mostrar información en cada ciclo del algoritmo, definimos el pro
       display
     end
 
-Y la forma de ejecutar el algoritmo de Templado Simulado sería, por ejemplo:
+Y la forma de ejecutar el algoritmo de Templado Simulado a partir de una configuración de reinas al azar sería, por ejemplo:
 
     let res AI:SimAnn (n-values N [random N]) 100 (10 ^ -6) 1 true
 
@@ -234,25 +234,27 @@ Y la forma de ejecutar el algoritmo de Templado Simulado sería, por ejemplo:
 
 **Uso:** Aplicar **Monte Carlo Tree Search** para resolver problemas de búsqueda con adversario.
 
-La librería montada para ejecuar el algoritmo MCTS hace uso de las sigiuentes estructuras:
+La librería proporcionada para ejecutar el algoritmo MCTS hace uso de las siguientes estructuras:
 
-**state:** cualquier estructura que responde a la siguiente interfaz:
-+ `MCTS:get-content state`           : lee el contenido de `state` (el dato real del juego)
-+ `MCTS:get-playerJustMoved state`   : Jugador (1 o 2) que ha generado este estado
-+ `MCTS:create-state content player` : devuelve un `state` con esa información
+**state:** cualquier estructura que responda a la siguiente interfaz:
++ `MCTS:get-content state`           : lee el contenido de `state` (la configuración real del juego)
++ `MCTS:get-playerJustMoved state`   : Jugador (1 ó 2) que ha generado este estado
++ `MCTS:create-state content player` : devuelve un `state` con esa información de contenido y jugador
 	
-**rules:** estructura que permite ejecutar acciones sobre estados que responde a la siguiente interfaz:
+**rules:** cualquier estructura que permite ejecutar acciones sobre estados y que responda a la siguiente interfaz:
 + `MCTS:apply rule state`        : devuelve un nuevo estado, el resultado de aplicar `rule` a `state`
 + `MCTS:get-rules state`         : devuelve una lista de reglas aplicables a `state`
 + `MCTS:get-result state player` : devuelve el resultado del juego en `state` según el punto de vista de `player` 
 	
-Junto a estas estructuras, el algoritmo necesita algunas estructuras adicionales para la construcción del árbol de búsqueda por medio del algoritmo, pero como el usuario no ha de hacer ningún uso de estas estructuras para el uso efectivo de esta librería, dirigimos al lector a la documentación completa de la librería, y pasamos a explicar la función principal que proporciona esta librería, **MCTS:UCT**:
+Junto a estas dos estructuras, el algoritmo necesita internamente de algunas estructuras adicionales para la construcción del árbol de búsqueda por medio del algoritmo pero, como el usuario no ha de hacer ningún uso explícito de las, dirigimos al lector a la documentación completa de la librería, y pasamos a explicar la función más importante que proporciona esta librería, **MCTS:UCT**:
 
-+ `MCTS:UCT root-state iter`: ejecuta una búsqueda UCT durante `iter` iteraciones comenzando por el nodo `root-state`. Devuelve el mejor movimiento encontrado. Los resultados de las jugadas debe estar en el rango $[0.0, 1.0]$.
++ `MCTS:UCT root-state iter`: ejecuta una búsqueda UCT durante `iter` iteraciones comenzando por el nodo `root-state`. Devuelve el mejor movimiento encontrado. Los resultados de las jugadas deben estar en el rango $[0.0, 1.0]$.
+
+Esta función ya está definida, la librería la ejecuta haciendo uso de los procedimientos particulares que el usuario ha definido anteriormente, pero sí es necesario conocer cómo se ejecuta porque es la que se usará en el desarrollo del juego para obtener el movimiento resultante.
 
 ### Ejemplo
 
-Para el juego del Nim simple (solo un montón, 2 jugadores, y se pueden sacar de 1 a 3 piezas en cada turno), usaremos el estado `[content player]`, donde `content` es el número de piezas que quedan en el montón, y `player` indica el jugador que acaba de hacer el último movimiento (1 o 2).
+Para el juego del Nim simple (solo un montón, 2 jugadores, y se pueden sacar de 1 a 3 piezas en cada turno), usaremos el estado `[content player]`, donde `content` es el número de piezas que quedan en el montón, y `player` indica el jugador que acaba de hacer el último movimiento (1 ó 2).
 
 Los diversos procedimientos que debemos definir para poder usar la librería **MCTS** son:
 
@@ -284,11 +286,13 @@ Reporte que devuelve el estado resultante de aplicar una regla determinada sobre
       report MCTS:create-state (c - r) (3 - p)
     end
 
+Y, finalmente, el procedimiento que valora el resultado de una jugada desde el punto de vista del jugador actual (en este caso, nos restringimos al uso de valores 1/0, pero en otros juegos podríamos considerar una valoración más compleja): 
+
     to-report MCTS:get-result [s p]
       let pl MCTS:get-playerJustMoved s
       ifelse pl = p [report 1] [report 0]
     end
 
-Y para obtener la respuesta ideal proporcionada por el algoritmo partiendo de un estado en el que ha jugado el jugador `ply` dejando `n` piezas en el montón, bastaría ejecutar:
+Para obtener la respuesta ideal proporcionada por el algoritmo partiendo de un estado en el que ha jugado el jugador `ply` dejando `n` piezas en el montón, bastaría ejecutar:
 
     let m MCTS:UCT (list n ply) Max_iterations
