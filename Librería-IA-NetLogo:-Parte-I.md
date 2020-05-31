@@ -18,7 +18,7 @@ Los **estados** se representan por medio de la familia de tortugas _AI:states_, 
 + `content` : Almacena el contenido (valor) del estado
 + `explored?` : Indica si el estado ha sido explorado o no
 + `depth` : Indica la profundidad del estado dentro del grafo de estados respecto del estado inicial (útil para la representación).
-+ `path` : Lista de estados por los que la búsqueda ha pasado para llegar desde el estado inicial hasta el actual.
++ `path` : Camino (lista de estados) por los que la búsqueda ha pasado para llegar desde el estado inicial hasta el actual.
 
 Las **transiciones** vienen representados por medio de la familia de links _AI:transitions_, que deben contener (el menos) las siguientes propiedades:
 
